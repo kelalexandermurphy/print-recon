@@ -1,0 +1,139 @@
+================================================================================
+PRINT RECONNAISSANCE TOOL - READY FOR LABORATORY DEPLOYMENT
+================================================================================
+
+STATUS: ✅ ALL TESTS PASSING (11/11)
+
+WHAT THIS TOOL DOES:
+- Captures print jobs from Anton Paar DMA 4500 M density meter
+- Captures print jobs from UV Sulphur analyzer
+- Detects format (PDF, PostScript, PCL, etc.)
+- Saves files for analysis
+- Helps determine actual protocol/format used by instruments
+
+================================================================================
+BEFORE GOING TO LAB - CHECKLIST
+================================================================================
+
+□ Python 3.8+ installed on Windows laptop
+□ print-recon folder copied to Desktop
+□ Dependencies installed: pip install -r requirements.txt
+□ Tests verified: pytest tests/ -v (should show 11 passed)
+□ PRINTED: LABORATORY_WORKFLOW.md (complete guide)
+□ PRINTED: docs/LAB_CHECKLIST.md (field checklist)
+□ PRINTED: QUICK_START_LAB.md (quick reference)
+□ BROUGHT: Network cable (if WiFi unavailable)
+□ BROUGHT: USB drive for backup
+□ BROUGHT: Camera/phone for photos
+
+================================================================================
+QUICK COMMANDS FOR LAB
+================================================================================
+
+1. CHECK IP ADDRESS:
+   ipconfig
+
+2. CONFIGURE FIREWALL:
+   New-NetFirewallRule -DisplayName "Print Capture RAW 9100" -Direction Inbound -LocalPort 9100 -Protocol TCP -Action Allow
+
+3. START SERVER:
+   cd Desktop\print-recon
+   python -m src.capture_server
+
+4. CONFIGURE INSTRUMENTS:
+   - Anton Paar: Settings → Printer → Network → [Laptop IP]:9100
+   - UV Analyzer: Settings → Printer → Network → [Laptop IP]:9100
+
+5. VERIFY CAPTURES:
+   Ctrl+C (stop server)
+   cd captured
+   dir
+
+6. RESTORE INSTRUMENTS (CRITICAL!):
+   - Restore both to original Ricoh printer settings
+   - TEST PRINT from both to confirm
+
+================================================================================
+EXPECTED OUTCOME
+================================================================================
+
+After successful deployment, you will have:
+
+✅ 2+ files in captured/ folder
+✅ Format detection results (PDF, PostScript, PCL, or unknown)
+✅ File sizes documented
+✅ Source IPs identified
+✅ Both instruments restored and printing normally
+
+These files will tell you:
+- What protocol the instruments use (RAW confirmed on port 9100)
+- What format the data is in (PDF, PostScript, etc.)
+- Whether extraction is feasible
+- How to proceed with Stage 2
+
+================================================================================
+CRITICAL SAFETY REMINDERS
+================================================================================
+
+⚠️  ALWAYS take photos of original printer settings BEFORE changing
+⚠️  ALWAYS restore instruments to Ricoh printer BEFORE leaving
+⚠️  ALWAYS test print from both instruments to confirm restoration
+⚠️  NEVER leave lab with instruments pointing to capture server
+
+================================================================================
+FILES INCLUDED
+================================================================================
+
+CORE:
+✅ src/capture_server.py       - TCP server (port 9100)
+✅ src/format_detector.py       - Format identification
+✅ tests/                       - 11 passing tests
+
+DOCUMENTATION:
+✅ LABORATORY_WORKFLOW.md       - Complete step-by-step guide (60 min)
+✅ QUICK_START_LAB.md          - Quick reference (print this!)
+✅ docs/LAB_CHECKLIST.md       - Field checklist
+✅ DEPLOYMENT_SUMMARY.md       - Detailed summary
+✅ README.md                   - Technical reference
+
+================================================================================
+TIMELINE (60 MINUTES)
+================================================================================
+
+0:00 - 0:10   Network setup and firewall
+0:10 - 0:25   Configure Anton Paar, test print
+0:25 - 0:40   Configure UV Analyzer, test print
+0:40 - 0:45   Verify captured files
+0:45 - 0:55   RESTORE BOTH INSTRUMENTS (critical!)
+0:55 - 1:00   Pack up and leave
+
+================================================================================
+SUPPORT
+================================================================================
+
+For detailed instructions:
+- See LABORATORY_WORKFLOW.md (complete guide with troubleshooting)
+- See QUICK_START_LAB.md (one-page reference)
+- See docs/LAB_CHECKLIST.md (printable checklist)
+
+For technical details:
+- See README.md (how the tool works)
+- See DEPLOYMENT_SUMMARY.md (what happens next)
+
+================================================================================
+NEXT STEPS AFTER LAB VISIT
+================================================================================
+
+1. Copy captured/ folder to development machine
+2. Open files to verify format
+3. Test extraction with POC code (if PDF)
+4. Update Stage 2 plan based on findings
+5. Build full interception system
+
+================================================================================
+
+YOU'RE READY! Follow LABORATORY_WORKFLOW.md when you get to the lab.
+
+Good luck! 🚀
+
+================================================================================
