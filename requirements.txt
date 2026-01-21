@@ -1,1 +1,2 @@
 pytest>=7.0.0
+zeroconf>=0.80.0

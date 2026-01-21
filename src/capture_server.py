@@ -8,25 +8,34 @@ from typing import Optional
 
 from src.format_detector import FormatDetector
 
+try:
+    from src.discovery_service import PrinterDiscoveryService
+    DISCOVERY_AVAILABLE = True
+except ImportError:
+    DISCOVERY_AVAILABLE = False
+
 logger = logging.getLogger(__name__)
 
 
 class CaptureServer:
     """TCP server that captures incoming print jobs."""
 
-    def __init__(self, port: int = 9100, output_dir: str = "captured"):
+    def __init__(self, port: int = 9100, output_dir: str = "captured", enable_discovery: bool = True):
         """
         Initialize the capture server.
 
         Args:
             port: TCP port to listen on (default 9100 for RAW printing)
             output_dir: Directory to save captured jobs
+            enable_discovery: Enable mDNS/Bonjour discovery (default True)
         """
         self.port = port
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
         self.detector = FormatDetector()
         self.server_socket = None
+        self.enable_discovery = enable_discovery and DISCOVERY_AVAILABLE
+        self.discovery_service = None
 
     def get_local_ip(self) -> str:
         """Get the local IP address for printer configuration."""
@@ -123,8 +132,19 @@ class CaptureServer:
             print("PRINT JOB CAPTURE SERVER")
             print("=" * 50)
             print(f"\nConfigure your instruments to print to:")
-            print(f"  → {local_ip}:{self.port}")
+            print(f"  -> {local_ip}:{self.port}")
             print(f"\nSaving captured jobs to: {self.output_dir.absolute()}")
+
+            # Start mDNS discovery if available
+            if self.enable_discovery:
+                self.discovery_service = PrinterDiscoveryService(port=self.port)
+                if self.discovery_service.start():
+                    print("\n[Printer is discoverable on the network]")
+                else:
+                    print("\n[mDNS discovery unavailable - manual setup required]")
+            else:
+                print("\n[mDNS discovery disabled]")
+
             print(f"\nWaiting for print jobs... (Ctrl+C to stop)\n")
 
             logger.info(
@@ -143,6 +163,9 @@ class CaptureServer:
                     print(f"[Error: {e}]")
 
         finally:
+            # Stop discovery service
+            if self.discovery_service:
+                self.discovery_service.stop()
             if self.server_socket:
                 self.server_socket.close()
                 logger.info("Server stopped")

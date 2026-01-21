@@ -45,22 +45,22 @@ def print_header(text):
 
 def print_success(text):
     """Print success message."""
-    print(f"{Colors.GREEN}✓ {text}{Colors.END}")
+    print(f"{Colors.GREEN}[OK] {text}{Colors.END}")
 
 
 def print_error(text):
     """Print error message."""
-    print(f"{Colors.RED}✗ {text}{Colors.END}")
+    print(f"{Colors.RED}[ERROR] {text}{Colors.END}")
 
 
 def print_warning(text):
     """Print warning message."""
-    print(f"{Colors.YELLOW}⚠ {text}{Colors.END}")
+    print(f"{Colors.YELLOW}[WARN] {text}{Colors.END}")
 
 
 def print_info(text):
     """Print info message."""
-    print(f"{Colors.BLUE}ℹ {text}{Colors.END}")
+    print(f"{Colors.BLUE}[INFO] {text}{Colors.END}")
 
 
 def check_python_version():
@@ -227,23 +227,23 @@ def display_configuration():
 
     print(f"{Colors.BOLD}Steps:{Colors.END}")
     print("  1. Anton Paar DMA 4500 M:")
-    print("     Settings → Printer → Network Printer")
+    print("     Settings -> Printer -> Network Printer")
     print(f"     IP: {ip}, Port: 9100\n")
 
     print("  2. UV Sulphur Analyzer:")
-    print("     Settings → Printer → Network Printer")
+    print("     Settings -> Printer -> Network Printer")
     print(f"     IP: {ip}, Port: 9100\n")
 
     print(f"{Colors.BOLD}Captured files will be saved to:{Colors.END}")
     print(f"  {os.path.abspath('captured')}\n")
 
-    print(f"{Colors.YELLOW}{Colors.BOLD}⚠ REMEMBER:{Colors.END}")
-    print(f"{Colors.YELLOW}  • Photo instrument settings BEFORE changing{Colors.END}")
+    print(f"{Colors.YELLOW}{Colors.BOLD}[!] REMEMBER:{Colors.END}")
+    print(f"{Colors.YELLOW}  * Photo instrument settings BEFORE changing{Colors.END}")
     print(
-        f"{Colors.YELLOW}  • Restore instruments to Ricoh printer BEFORE leaving lab{Colors.END}"
+        f"{Colors.YELLOW}  * Restore instruments to Ricoh printer BEFORE leaving lab{Colors.END}"
     )
     print(
-        f"{Colors.YELLOW}  • Test print from both instruments after restoration{Colors.END}\n"
+        f"{Colors.YELLOW}  * Test print from both instruments after restoration{Colors.END}\n"
     )
 
 
