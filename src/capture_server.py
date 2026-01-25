@@ -10,9 +10,15 @@ from src.format_detector import FormatDetector
 
 try:
     from src.discovery_service import PrinterDiscoveryService
-    DISCOVERY_AVAILABLE = True
+    MDNS_AVAILABLE = True
 except ImportError:
-    DISCOVERY_AVAILABLE = False
+    MDNS_AVAILABLE = False
+
+try:
+    from src.wsd_discovery_service import WSDPrinterDiscovery, WSDISCOVERY_AVAILABLE
+    WSD_AVAILABLE = WSDISCOVERY_AVAILABLE
+except ImportError:
+    WSD_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
 
@@ -34,8 +40,9 @@ class CaptureServer:
         self.output_dir.mkdir(exist_ok=True)
         self.detector = FormatDetector()
         self.server_socket = None
-        self.enable_discovery = enable_discovery and DISCOVERY_AVAILABLE
-        self.discovery_service = None
+        self.enable_discovery = enable_discovery
+        self.mdns_service = None
+        self.wsd_service = None
 
     def get_local_ip(self) -> str:
         """Get the local IP address for printer configuration."""
@@ -135,15 +142,31 @@ class CaptureServer:
             print(f"  -> {local_ip}:{self.port}")
             print(f"\nSaving captured jobs to: {self.output_dir.absolute()}")
 
-            # Start mDNS discovery if available
+            # Start discovery services
             if self.enable_discovery:
-                self.discovery_service = PrinterDiscoveryService(port=self.port)
-                if self.discovery_service.start():
-                    print("\n[Printer is discoverable on the network]")
+                print("\n[Discovery Services]")
+
+                # Start WS-Discovery (for Windows native discovery)
+                if WSD_AVAILABLE:
+                    self.wsd_service = WSDPrinterDiscovery(port=self.port)
+                    if self.wsd_service.start():
+                        print("[OK] WS-Discovery active (Windows native)")
+                    else:
+                        print("[--] WS-Discovery failed to start")
                 else:
-                    print("\n[mDNS discovery unavailable - manual setup required]")
+                    print("[--] WS-Discovery unavailable (pip install WSDiscovery)")
+
+                # Start mDNS/Bonjour (for macOS/Linux/Bonjour-enabled Windows)
+                if MDNS_AVAILABLE:
+                    self.mdns_service = PrinterDiscoveryService(port=self.port)
+                    if self.mdns_service.start():
+                        print("[OK] mDNS/Bonjour active (Apple/Linux)")
+                    else:
+                        print("[--] mDNS/Bonjour failed to start")
+                else:
+                    print("[--] mDNS/Bonjour unavailable (pip install zeroconf)")
             else:
-                print("\n[mDNS discovery disabled]")
+                print("\n[Discovery services disabled]")
 
             print(f"\nWaiting for print jobs... (Ctrl+C to stop)\n")
 
@@ -163,9 +186,11 @@ class CaptureServer:
                     print(f"[Error: {e}]")
 
         finally:
-            # Stop discovery service
-            if self.discovery_service:
-                self.discovery_service.stop()
+            # Stop discovery services
+            if self.wsd_service:
+                self.wsd_service.stop()
+            if self.mdns_service:
+                self.mdns_service.stop()
             if self.server_socket:
                 self.server_socket.close()
                 logger.info("Server stopped")
