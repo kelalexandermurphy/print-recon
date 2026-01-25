@@ -7,6 +7,18 @@ This tool captures print jobs from laboratory instruments to determine:
 2. What format the data is in (PDF/PostScript/PCL)
 3. Whether data extraction is feasible
 
+## Network Discovery
+
+The capture server is **automatically discoverable** on Windows, macOS, and Linux:
+
+| Protocol | Port | Windows | macOS/Linux |
+|----------|------|---------|-------------|
+| WS-Discovery | UDP 3702 | Native | - |
+| mDNS/Bonjour | UDP 5353 | With Bonjour | Native |
+| RAW Print | TCP 9100 | Manual | Manual |
+
+**Windows devices will auto-discover the printer** - just search for "Print Capture Server" in Settings > Printers.
+
 ---
 
 ## 🤖 For AI Agents
@@ -87,7 +99,26 @@ Saving captured jobs to: C:\...\print-recon\captured
 Waiting for print jobs... (Ctrl+C to stop)
 ```
 
-**3. Configure Instruments**
+**3. Configure Instruments / Add Printer**
+
+**Option A: Auto-Discovery (Windows 10/11)**
+1. Open Settings > Devices > Printers & scanners
+2. Click "Add a printer or scanner"
+3. Wait for "Print Capture Server" to appear
+4. Click Add device
+
+**Option B: PowerShell Script (Windows)**
+```powershell
+# Run as Administrator on the SENDER device
+.\install_printer.ps1 -ServerIP [Your-IP]
+```
+
+**Option C: Manual TCP/IP**
+- IP Address: `[Your-IP]`
+- Port: `9100`
+- Driver: Generic / Text Only
+
+**Option D: Lab Instruments**
 - Point Anton Paar DMA 4500 M to: `[Your-IP]:9100`
 - Point UV Sulphur Analyzer to: `[Your-IP]:9100`
 - Print test reports
@@ -133,10 +164,21 @@ The tool identifies print job formats using magic bytes:
 ### Capture Process
 
 1. **TCP Server** listens on port 9100 (RAW printing protocol)
-2. **Instrument** connects and sends print job data
-3. **FormatDetector** analyzes magic bytes
-4. **File** saved with timestamp, source IP, and appropriate extension
-5. **Log** records format, size, and confidence level
+2. **Discovery Services** advertise printer on network:
+   - WS-Discovery (UDP 3702) for Windows native discovery
+   - mDNS/Bonjour (UDP 5353) for Apple/Linux discovery
+3. **Instrument/Device** discovers printer and connects
+4. **FormatDetector** analyzes magic bytes
+5. **File** saved with timestamp, source IP, and appropriate extension
+6. **Log** records format, size, and confidence level
+
+### Discovery Protocols
+
+| Protocol | Port | Use Case | Library |
+|----------|------|----------|---------|
+| WS-Discovery | UDP 3702 | Windows auto-discovery | WSDiscovery |
+| mDNS/Bonjour | UDP 5353 | macOS/Linux/iTunes | zeroconf |
+| RAW/JetDirect | TCP 9100 | Direct printing | Built-in |
 
 ---
 
@@ -145,19 +187,23 @@ The tool identifies print job formats using magic bytes:
 ```
 print-recon/
 ├── src/
-│   ├── capture_server.py      # TCP server for capturing jobs
-│   ├── format_detector.py     # Format identification engine
+│   ├── capture_server.py        # TCP server for capturing jobs
+│   ├── format_detector.py       # Format identification engine
+│   ├── discovery_service.py     # mDNS/Bonjour discovery (Apple/Linux)
+│   ├── wsd_discovery_service.py # WS-Discovery (Windows native)
 │   └── __init__.py
 ├── tests/
-│   ├── test_capture_server.py # Server tests
-│   ├── test_format_detector.py # Format detection tests
+│   ├── test_capture_server.py   # Server tests
+│   ├── test_format_detector.py  # Format detection tests
 │   └── __init__.py
 ├── docs/
-│   └── LAB_CHECKLIST.md       # Printable field checklist
-├── captured/                  # Default output directory (created on first run)
-├── LABORATORY_WORKFLOW.md     # Detailed deployment guide
-├── requirements.txt           # Python dependencies
-└── README.md                  # This file
+│   └── LAB_CHECKLIST.md         # Printable field checklist
+├── captured/                    # Default output directory (created on first run)
+├── setup.py                     # Automated setup script
+├── install_printer.ps1          # Windows printer installation script
+├── LABORATORY_WORKFLOW.md       # Detailed deployment guide
+├── requirements.txt             # Python dependencies
+└── README.md                    # This file
 ```
 
 ---
@@ -210,6 +256,15 @@ netstat -ano | findstr :9100
 # Use alternative port
 python -m src.capture_server --port 9101
 ```
+
+### Issue: Printer not auto-discovered on Windows
+
+**Checklist**:
+1. Verify WS-Discovery is running: `netstat -an | findstr 3702`
+2. Ensure devices are on the same subnet
+3. Check Windows Firewall allows UDP 3702 and TCP 9100
+4. Try refreshing printer search
+5. Use manual TCP/IP setup as fallback: IP + Port 9100
 
 ### Issue: Instrument shows "Printer not found"
 
